@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이번 주 성가리스트</title>
+  <style>
+    :root {
+      --gold: #c9972b;
+      --gold-light: #f0d080;
+      --cream: #fdf8f0;
+      --entrance-color: #1565C0;
+      --offertory-color: #2E7D32;
+      --communion-color: #6A1B9A;
+      --dismissal-color: #B71C1C;
+      --text-dark: #1a1208;
+      --text-mid: #5a4a2a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      background: linear-gradient(160deg, #1a0a00 0%, #3d1a00 60%, #6b3300 100%);
+      color: #fff;
+      padding: 32px 24px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201,151,43,0.25) 0%, transparent 70%);
+    }
+    .header-cross { font-size: 38px; margin-bottom: 6px; position: relative; filter: drop-shadow(0 2px 6px rgba(201,151,43,0.6)); }
+    .page-header h1 { font-size: 22px; font-weight: 800; margin-bottom: 10px; position: relative; }
+    .header-date { font-size: 15px; color: var(--gold-light); font-weight: 700; position: relative; }
+    .header-subtitle { font-size: 13px; color: rgba(255,255,255,0.75); position: relative; }
+    .header-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 12px;
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      position: relative;
+    }
+
+    /* ── Upload Zone ── */
+    .upload-section {
+      max-width: 640px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .upload-zone {
+      border: 2px dashed #d4b896;
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--gold);
+      background: #fffbf3;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon-large { font-size: 36px; margin-bottom: 10px; }
+    .upload-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .upload-hint { font-size: 12px; color: #999; }
+    .upload-btn-label {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 9px 20px;
+      background: var(--gold);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* ── OCR Progress ── */
+    .ocr-progress {
+      display: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .ocr-preview-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .ocr-preview-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #e8e0d0;
+    }
+    .ocr-status-text { font-size: 14px; color: var(--text-mid); flex: 1; }
+    .ocr-status-text strong { color: var(--text-dark); font-size: 15px; display: block; margin-bottom: 4px; }
+    .progress-bar-wrap { background: #f0ece4; border-radius: 99px; height: 6px; overflow: hidden; }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #e8b84b);
+      border-radius: 99px;
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    /* ── Parsed Result Editor ── */
+    .parsed-editor {
+      display: none;
+      background: #fff;
+      border-radius: 16px;
+      margin-top: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+    .parsed-editor-header {
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      padding: 14px 18px;
+      border-bottom: 1px solid #e0f0e0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .parsed-editor-header .check-icon { font-size: 20px; }
+    .parsed-editor-header h3 { font-size: 15px; font-weight: 700; color: #2E7D32; }
+    .parsed-editor-header p { font-size: 12px; color: #666; margin-top: 2px; }
+    .parsed-fields { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .field-row {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-mid);
+    }
+    .field-input {
+      border: 1.5px solid #e0d8cc;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-dark);
+      background: #faf8f4;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .field-input:focus { border-color: var(--gold); background: #fff; }
+    .field-hint { font-size: 11px; color: #aaa; margin-top: 2px; grid-column: 2; }
+    .parsed-actions {
+      padding: 12px 18px 18px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-apply {
+      flex: 1;
+      padding: 12px;
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-apply:hover { background: #b8861f; }
+    .btn-reset {
+      padding: 12px 18px;
+      background: #f0ece4;
+      color: #888;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      max-width: 640px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      display: none;
+    }
+    .section-divider-inner {
+      border-top: 2px solid #e8e0d0;
+      position: relative;
+      text-align: center;
+    }
+    .section-divider-label {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cream);
+      padding: 0 12px;
+      font-size: 11px;
+      color: #bbb;
+      white-space: nowrap;
+    }
+
+    /* ── Hymn List ── */
+    .hymn-list {
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #ccc;
+      font-size: 14px;
+    }
+    .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid #f0ece4;
+    }
+    .section-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .section-label { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .section-kr { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-left: auto; }
+
+    .entrance .section-dot { background: var(--entrance-color); }
+    .entrance .section-label { color: var(--entrance-color); }
+    .offertory .section-dot { background: var(--offertory-color); }
+    .offertory .section-label { color: var(--offertory-color); }
+    .communion .section-dot { background: var(--communion-color); }
+    .communion .section-label { color: var(--communion-color); }
+    .dismissal .section-dot { background: var(--dismissal-color); }
+    .dismissal .section-label { color: var(--dismissal-color); }
+
+    .hymn-rows { padding: 10px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .hymn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #faf8f4;
+      border-radius: 10px;
+      gap: 12px;
+    }
+    .hymn-number { font-size: 26px; font-weight: 900; color: var(--text-dark); line-height: 1; }
+    .hymn-number span { font-size: 14px; font-weight: 600; color: var(--text-mid); margin-left: 2px; }
+
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #FF0000;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .yt-btn:hover { background: #cc0000; transform: translateY(-1px); }
+    .yt-icon {
+      width: 18px; height: 12px; background: #fff; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .yt-icon::after {
+      content: '';
+      display: block;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 4px 0 4px 7px;
+      border-color: transparent transparent transparent #FF0000;
+      margin-left: 1px;
+    }
+
+    /* ── Mystery note ── */
+    .mystery-note {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .mystery-note .note-inner {
+      background: #fff8e1;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mystery-note .note-text { font-size: 14px; color: var(--text-dark); font-weight: 600; }
+    .mystery-note .note-text span { color: #b32020; font-weight: 800; }
+
+    footer { text-align: center; margin-top: 32px; color: #b0a080; font-size: 12px; }
+
+    @media (max-width: 400px) {
+      .hymn-number { font-size: 22px; }
+      .yt-btn { padding: 7px 10px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="header-cross">✝</div>
+  <h1>이번 주 성가리스트</h1>
+  <div class="header-date" id="hDate">—</div>
+  <div class="header-subtitle" id="hSubtitle"></div>
+  <div class="header-badge" id="hColor"></div>
+</header>
+
+<!-- ── 이미지 업로드 영역 ── -->
+<div class="upload-section">
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="fileInput" accept="image/*" />
+    <div class="upload-icon-large">📋</div>
+    <div class="upload-title">성가리스트 이미지 업로드</div>
+    <div class="upload-hint">카카오톡 캡처 이미지, 사진 등 지원</div>
+    <div class="upload-btn-label">이미지 선택 / 드래그</div>
+  </div>
+  <div style="text-align:center; margin-top:10px;">
+    <button onclick="openManualEditor()" style="background:none; border:none; color:#b0a080; font-size:13px; cursor:pointer; text-decoration:underline;">
+      이미지 없이 직접 입력하기
+    </button>
+  </div>
+
+  <!-- OCR 진행 상태 -->
+  <div class="ocr-progress" id="ocrProgress">
+    <div class="ocr-preview-wrap">
+      <img class="ocr-preview-img" id="ocrPreviewImg" src="" alt="" />
+      <div class="ocr-status-text">
+        <strong id="ocrStatusTitle">이미지 분석 중...</strong>
+        <span id="ocrStatusDesc">한국어 텍스트를 인식하고 있습니다</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- 파싱 결과 편집기 -->
+  <div class="parsed-editor" id="parsedEditor">
+    <div class="parsed-editor-header">
+      <span class="check-icon" id="editorIcon">✅</span>
+      <div>
+        <h3 id="editorTitle">인식 결과 확인</h3>
+        <p id="editorDesc">잘못 인식된 부분이 있으면 직접 수정하세요</p>
+      </div>
+    </div>
+    <div class="parsed-fields">
+      <div class="field-row">
+        <span class="field-label">날짜</span>
+        <input class="field-input" id="fDate" placeholder="예: 05/04" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">주일명</span>
+        <input class="field-input" id="fLiturgy" placeholder="예: 부활 제 5주일" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">특별주일</span>
+        <input class="field-input" id="fSubtitle" placeholder="예: 성소 주일 (없으면 비워두세요)" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">전례색</span>
+        <input class="field-input" id="fColor" placeholder="예: 백(白)" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">입당</span>
+        <input class="field-input" id="fEntrance" placeholder="예: 55" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">봉헌</span>
+        <input class="field-input" id="fOffertory" placeholder="예: 221 220 (공백으로 구분)" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">신앙의신비여</span>
+        <input class="field-input" id="fMystery" placeholder="예: 3절 (없으면 비워두세요)" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">성체</span>
+        <input class="field-input" id="fCommunion" placeholder="예: 180 165 (공백으로 구분)" />
+      </div>
+      <div class="field-row">
+        <span class="field-label">파견</span>
+        <input class="field-input" id="fDismissal" placeholder="예: 128" />
+      </div>
+    </div>
+    <div class="parsed-actions">
+      <button class="btn-apply" id="btnApply" onclick="applyParsed()">성가리스트 적용하기</button>
+      <button class="btn-reset" onclick="resetUpload()">다시 업로드</button>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider" id="sectionDivider">
+  <div class="section-divider-inner">
+    <span class="section-divider-label">성가리스트</span>
+  </div>
+</div>
+
+<!-- ── 성가 목록 ── -->
+<main class="hymn-list" id="hymnList">
+  <div class="empty-state">
+    <div class="empty-icon">🎵</div>
+    <div>위에서 성가리스트 이미지를 업로드하면<br>자동으로 표시됩니다</div>
+  </div>
+</main>
+
+<div class="mystery-note" id="mysteryNote" style="display:none; padding: 0 16px;">
+  <div class="note-inner">
+    <span>🕊️</span>
+    <span class="note-text">신앙의 신비여 &nbsp;<span id="mysteryVerse"></span></span>
+  </div>
+</div>
+
+<footer style="padding: 0 16px;">
+  <p id="footerText"></p>
+  <p style="margin-top:4px; color:#ccc;">© 성가대</p>
+</footer>
+
+<!-- Tesseract.js (브라우저 OCR) -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+// ── 섹션 정의 ─────────────────────────────
+const SECTIONS = [
+  { key:'entrance',  label:'Entrance',  kr:'입당', cssClass:'entrance',  emoji:'🚶' },
+  { key:'offertory', label:'Offertory', kr:'봉헌', cssClass:'offertory', emoji:'🙏' },
+  { key:'communion', label:'Communion', kr:'성체', cssClass:'communion', emoji:'✨' },
+  { key:'dismissal', label:'Dismissal', kr:'파견', cssClass:'dismissal', emoji:'🕊️' }
+];
+
+let currentConfig = null;
+
+// ── OCR 텍스트 파싱 ──────────────────────
+function parseHymnText(raw) {
+  // 줄바꿈 정리 및 전각 괄호 정규화
+  const text = raw.replace(/（/g,'(').replace(/）/g,')').replace(/\r/g,'');
+
+  const get = (pattern, idx=1, flags='') => {
+    const m = text.match(new RegExp(pattern, flags));
+    return m ? m[idx].trim() : '';
+  };
+
+  const nums = (pattern, flags='') => {
+    const m = text.match(new RegExp(pattern, flags));
+    if (!m) return [];
+    return [...m].slice(1).filter(Boolean).map(Number).filter(n => !isNaN(n) && n > 0);
+  };
+
+  // 날짜
+  const date = get('(\\d{2}/\\d{2})');
+
+  // 주일명: 부활|대림|사순|연중|성탄|주님 제 N주일 등
+  let liturgy = get('((?:부활|대림|사순|연중|성탄|주님\\s*탄생|성령)\\s+제\\s*\\d+주일)');
+  if (!liturgy) liturgy = get('((?:부활|대림|사순|연중|성탄)\\s+\\d+주일)');
+  if (!liturgy) liturgy = get('(주님\\s+[가-힣]+(?:\\s+[가-힣]+)?)');
+
+  // 특별 주일 (괄호 안)
+  const subtitle = get('\\(([가-힣\\s]+주일)\\)');
+
+  // 전례색
+  const colorMap = { '백':'백(白)', '녹':'녹(綠)', '자':'자(紫)', '홍':'홍(紅)', '금':'금(金)' };
+  const colorRaw = get('\\((백|녹|자|홍|금)\\)');
+  const color = colorMap[colorRaw] || colorRaw;
+
+  // 신앙의 신비여 N절
+  const mysteryMatch = text.match(/신앙의\s*신비여\s*(\d+)절/);
+  const mystery = mysteryMatch ? mysteryMatch[1] + '절' : '';
+
+  // 성가 번호
+  const entranceNums  = nums('입당\\s+(\\d+)(?:\\s+(\\d+))?');
+  const offertoryNums = nums('봉헌\\s+(\\d+)(?:\\s+(\\d+))?(?:\\s+(\\d+))?');
+  const communionNums = nums('성체\\s+(\\d+)(?:\\s+(\\d+))?(?:\\s+(\\d+))?');
+  const dismissalNums = nums('파견\\s+(\\d+)(?:\\s+(\\d+))?');
+
+  return {
+    date, liturgy, subtitle, color, mystery,
+    entrance:  entranceNums,
+    offertory: offertoryNums,
+    communion: communionNums,
+    dismissal: dismissalNums,
+    rawText: raw
+  };
+}
+
+// ── 파싱 결과 → 편집 필드 채우기 ─────────
+function fillEditor(p) {
+  document.getElementById('fDate').value     = p.date     || '';
+  document.getElementById('fLiturgy').value  = p.liturgy  || '';
+  document.getElementById('fSubtitle').value = p.subtitle || '';
+  document.getElementById('fColor').value    = p.color    || '';
+  document.getElementById('fEntrance').value  = p.entrance.join(' ');
+  document.getElementById('fOffertory').value = p.offertory.join(' ');
+  document.getElementById('fMystery').value   = p.mystery  || '';
+  document.getElementById('fCommunion').value = p.communion.join(' ');
+  document.getElementById('fDismissal').value = p.dismissal.join(' ');
+}
+
+// ── 편집 필드 → CONFIG 생성 ───────────────
+function buildConfigFromEditor() {
+  const parseNums = id => document.getElementById(id).value
+    .split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+
+  return {
+    date:          document.getElementById('fDate').value.trim(),
+    liturgicalDay: document.getElementById('fLiturgy').value.trim(),
+    subtitle:      document.getElementById('fSubtitle').value.trim(),
+    color:         document.getElementById('fColor').value.trim(),
+    mysteryOfFaith:document.getElementById('fMystery').value.trim() || null,
+    hymns: {
+      entrance:  parseNums('fEntrance'),
+      offertory: parseNums('fOffertory'),
+      communion: parseNums('fCommunion'),
+      dismissal: parseNums('fDismissal')
+    }
+  };
+}
+
+// ── 화면 렌더링 ───────────────────────────
+function ytURL(num) {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent('가톨릭 성가 ' + num + '번 테너')}`;
+}
+
+function buildCard(section, hymns) {
+  const numbers = hymns[section.key];
+  if (!numbers || numbers.length === 0) return '';
+  const rows = numbers.map(num => `
+    <div class="hymn-row">
+      <div class="hymn-number">${num}<span>번</span></div>
+      <a class="yt-btn" href="${ytURL(num)}" target="_blank" rel="noopener">
+        <span class="yt-icon"></span>YouTube 검색
+      </a>
+    </div>`).join('');
+  return `
+    <div class="card ${section.cssClass}">
+      <div class="card-header">
+        <div class="section-dot"></div>
+        <div class="section-label">${section.label}</div>
+        <div class="section-kr">${section.emoji} ${section.kr}</div>
+      </div>
+      <div class="hymn-rows">${rows}</div>
+    </div>`;
+}
+
+function render(cfg) {
+  currentConfig = cfg;
+  document.getElementById('hDate').textContent     = [cfg.date, cfg.liturgicalDay].filter(Boolean).join(' ') || '—';
+  document.getElementById('hSubtitle').textContent  = cfg.subtitle || '';
+  document.getElementById('hColor').textContent     = cfg.color ? `전례색 ${cfg.color}` : '';
+  document.getElementById('footerText').textContent = [cfg.liturgicalDay, cfg.subtitle].filter(Boolean).join(' · ');
+
+  document.getElementById('hymnList').innerHTML =
+    SECTIONS.map(s => buildCard(s, cfg.hymns)).join('') ||
+    '<div class="empty-state"><div class="empty-icon">⚠️</div><div>성가 번호를 인식하지 못했습니다.<br>편집 필드에서 직접 입력해 주세요.</div></div>';
+
+  const mystery = cfg.mysteryOfFaith;
+  const mysteryEl = document.getElementById('mysteryNote');
+  if (mystery) {
+    mysteryEl.style.display = 'block';
+    mysteryEl.style.marginTop = '-2px';
+    document.getElementById('mysteryVerse').textContent = mystery;
+  } else {
+    mysteryEl.style.display = 'none';
+  }
+
+  document.getElementById('sectionDivider').style.display = 'block';
+}
+
+// ── "적용하기" 버튼 ───────────────────────
+function applyParsed() {
+  render(buildConfigFromEditor());
+}
+
+// ── 업로드 리셋 ──────────────────────────
+function resetUpload() {
+  document.getElementById('ocrProgress').style.display  = 'none';
+  document.getElementById('parsedEditor').style.display = 'none';
+  document.getElementById('uploadZone').style.display   = 'block';
+  document.getElementById('fileInput').value = '';
+}
+
+// ── 직접 입력 모드로 열기 ─────────────────
+function openManualEditor() {
+  document.getElementById('uploadZone').style.display   = 'none';
+  document.getElementById('ocrProgress').style.display  = 'none';
+  document.getElementById('editorIcon').textContent  = '✏️';
+  document.getElementById('editorTitle').textContent = '성가 번호 직접 입력';
+  document.getElementById('editorDesc').textContent  = '이번 주 성가 번호를 입력한 후 적용하세요';
+  document.getElementById('parsedEditor').style.display = 'block';
+}
+
+// ── OCR 실행 ─────────────────────────────
+async function runOCR(file) {
+  const uploadZone    = document.getElementById('uploadZone');
+  const ocrProgress   = document.getElementById('ocrProgress');
+  const parsedEditor  = document.getElementById('parsedEditor');
+  const progressFill  = document.getElementById('progressFill');
+  const ocrStatusTitle= document.getElementById('ocrStatusTitle');
+  const ocrStatusDesc = document.getElementById('ocrStatusDesc');
+  const previewImg    = document.getElementById('ocrPreviewImg');
+
+  // 미리보기
+  const reader = new FileReader();
+  reader.onload = e => { previewImg.src = e.target.result; };
+  reader.readAsDataURL(file);
+
+  uploadZone.style.display  = 'none';
+
+  // Tesseract CDN이 차단된 환경(로컬 프리뷰 등)이면 수동 입력 모드로 전환
+  if (typeof Tesseract === 'undefined') {
+    document.getElementById('editorIcon').textContent  = '✏️';
+    document.getElementById('editorTitle').textContent = '성가 번호 직접 입력';
+    document.getElementById('editorDesc').textContent  = 'OCR을 사용할 수 없는 환경입니다. 번호를 직접 입력해 주세요.';
+    document.getElementById('parsedEditor').style.display = 'block';
+    return;
+  }
+
+  ocrProgress.style.display = 'block';
+
+  try {
+    ocrStatusTitle.textContent = '이미지 분석 중...';
+    ocrStatusDesc.textContent  = '한국어 OCR 엔진을 로딩합니다';
+
+    const result = await Tesseract.recognize(file, 'kor', {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          const pct = Math.round(m.progress * 100);
+          progressFill.style.width = pct + '%';
+          ocrStatusDesc.textContent = `텍스트 인식 중... ${pct}%`;
+        } else if (m.status === 'loading language traineddata') {
+          ocrStatusDesc.textContent = '한국어 언어 데이터 로딩 중...';
+          progressFill.style.width = '20%';
+        } else if (m.status === 'initializing api') {
+          ocrStatusDesc.textContent = 'OCR 엔진 초기화 중...';
+          progressFill.style.width = '10%';
+        }
+      }
+    });
+
+    progressFill.style.width = '100%';
+    ocrStatusTitle.textContent = '분석 완료!';
+    ocrStatusDesc.textContent  = '결과를 확인하고 수정한 후 적용하세요';
+
+    const parsed = parseHymnText(result.data.text);
+    fillEditor(parsed);
+
+    document.getElementById('editorIcon').textContent  = '✅';
+    document.getElementById('editorTitle').textContent = '인식 결과 확인';
+    document.getElementById('editorDesc').textContent  = '잘못 인식된 부분이 있으면 직접 수정하세요';
+
+    setTimeout(() => {
+      ocrProgress.style.display  = 'none';
+      parsedEditor.style.display = 'block';
+    }, 600);
+
+  } catch (err) {
+    ocrStatusTitle.textContent = '인식 실패 — 직접 입력해 주세요';
+    ocrStatusDesc.textContent  = err.message;
+    progressFill.style.width = '0%';
+
+    document.getElementById('editorIcon').textContent  = '✏️';
+    document.getElementById('editorTitle').textContent = '성가 번호 직접 입력';
+    document.getElementById('editorDesc').textContent  = 'OCR 인식에 실패했습니다. 번호를 직접 입력해 주세요.';
+
+    setTimeout(() => {
+      ocrProgress.style.display  = 'none';
+      parsedEditor.style.display = 'block';
+    }, 1500);
+  }
+}
+
+// ── 이벤트 바인딩 ─────────────────────────
+const fileInput  = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) runOCR(e.target.files[0]);
+});
+
+uploadZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  uploadZone.classList.add('drag-over');
+});
+uploadZone.addEventListener('dragleave', () => {
+  uploadZone.classList.remove('drag-over');
+});
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) runOCR(file);
+});
+</script>
+</body>
+</html>
