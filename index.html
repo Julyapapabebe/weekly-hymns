@@ -67,7 +67,8 @@
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
-    html { -webkit-text-size-adjust: 100%; }
+    /* 위에 고정된 플레이어 뒤로 곡 줄이 가려지지 않도록, 스크롤 위치를 그 높이만큼 띄웁니다 (--stage-h 는 스크립트가 넣습니다) */
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--stage-h, 0px) + 12px); }
     body {
       margin: 0;
       background: var(--paper);
@@ -159,7 +160,7 @@
     .screen {
       position: relative;
       aspect-ratio: 16 / 9;
-      max-height: 48vh;
+      max-height: min(48vh, 360px);
       width: 100%;
       background: #000 center / cover no-repeat;
       overflow: hidden;
@@ -560,6 +561,8 @@
     const sourceByKey = (key) => SOURCES.find((s) => s.key === key);
     const current = () => state.tracks[state.index];
     const watchUrl = (id) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+    const rowLabel = (row, isCurrent) =>
+      `${row.section.label} ${row.hymn.no}번 ${row.hymn.title || ''}` + (isCurrent && state.playing ? ' 일시정지' : ' 재생');
 
     /** 선택한 음원이 그 곡에 없으면, 있는 것 중 첫 번째로 대신합니다. */
     function videoOf(track) {
@@ -647,8 +650,7 @@
         row.len.textContent = v && v.sec ? clock(v.sec) : '';
         if (v) row.ext.href = watchUrl(v.id); else row.ext.removeAttribute('href');
         row.button.setAttribute('aria-current', isCurrent ? 'true' : 'false');
-        row.button.setAttribute('aria-label',
-          `${row.section.label} ${row.hymn.no}번 ${row.hymn.title || ''}` + (isCurrent && state.playing ? ' 일시정지' : ' 재생'));
+        row.button.setAttribute('aria-label', rowLabel(row, isCurrent));
         if (v) total += v.sec || 0;
       });
       $('total').textContent = `${rows.length}곡` + (total ? ` · ${longClock(total)}` : '');
@@ -683,7 +685,10 @@
       $('opt-repeat').setAttribute('aria-pressed', String(state.repeat));
       $('rate-text').textContent = state.rate + '×';
       const row = rows[state.index];
-      if (row) row.li.classList.toggle('is-playing', state.playing);
+      if (row) {
+        row.li.classList.toggle('is-playing', state.playing);
+        row.button.setAttribute('aria-label', rowLabel(row, true));
+      }
     }
 
     /* ───────── 화면 위 안내 ───────── */
@@ -911,6 +916,18 @@
       });
     }
 
+    /** 플레이어가 화면 위에 고정되어 목록을 덮는 배치일 때만 그 높이를 --stage-h 로 알려 줍니다. */
+    function watchStage() {
+      const stage = $('stage');
+      const update = () => {
+        const covers = getComputedStyle(stage).position === 'sticky' && window.matchMedia('(max-width: 899px)').matches;
+        root.style.setProperty('--stage-h', covers ? stage.offsetHeight + 'px' : '0px');
+      };
+      update();
+      if ('ResizeObserver' in window) new ResizeObserver(update).observe(stage);
+      window.addEventListener('resize', update);
+    }
+
     function init() {
       if (!WEEKS.length) {
         $('app').hidden = true;
@@ -927,6 +944,7 @@
       buildWeekPicker();
       buildSourcePicker();
       bindControls();
+      watchStage();
       const wanted = decodeURIComponent(location.hash.replace(/^#/, ''));
       setWeek(WEEKS.find((w) => w.id === wanted) || WEEKS[0]);
       if (location.protocol === 'file:') $('file-note').hidden = false;
