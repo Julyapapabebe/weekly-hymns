@@ -20,6 +20,13 @@ window.HYMN_SOURCES = [
 
 window.HYMN_WEEKS = [
   {
+    md: "1206",
+    name: "대림 제2주일",
+    note: "",
+    color: "자",
+    picks: { entrance: [89], offertory: [513, 210], communion: [157, 498], dismissal: [88] }
+  },
+  {
     md: "0426",
     name: "부활 제4주일",
     note: "성소 주일",

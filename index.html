@@ -1706,8 +1706,16 @@
         loadWeeks();
         renderWeekPicker();
         if (weeks.all.length) {
+          // 보통은 마지막에 열었던 목록을 다시 엽니다.
+          // 다만 사이트의 기본 목록(맨 앞 항목)이 새로 바뀌었으면, 한 번은 그 목록부터 보여 줍니다.
+          const first = cleanSpec(BUILTIN[0]);
+          const firstSig = first ? signature(first) : '';
+          const firstWeek = firstSig ? weeks.all.find((w) => signature(w.spec) === firstSig) : null;
           const last = store.get('last', null);
-          setWeek(weeks.all.find((w) => w.id === last) || weeks.all[0], 0, false);
+          let start = weeks.all.find((w) => w.id === last) || weeks.all[0];
+          if (firstWeek && store.get('default', '') !== firstSig) start = firstWeek;
+          if (firstSig) store.set('default', firstSig);
+          setWeek(start, 0, false);
         } else {
           $('app').hidden = true;
           $('empty').hidden = false;
