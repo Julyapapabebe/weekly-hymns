@@ -1,12 +1,14 @@
 /*
- * 이번 주 성가리스트 — 주차별 데이터
+ * 이번 주 성가리스트 — 기본으로 들어 있는 목록
  *
- * 새 주일을 추가할 때는 HYMN_WEEKS 배열의 "맨 앞"에 항목을 추가합니다.
- * (맨 앞 항목이 '이번 주'로 표시되고, 나머지는 '지난 주' 목록에서 고를 수 있습니다.)
+ * 목록은 화면의 '이미지 올리기' 로 만들어 공유 링크로 나누는 것이 기본이고,
+ * 여기에는 처음 열었을 때 보여 줄 목록을 적어 둡니다. (맨 앞 항목이 먼저 보입니다)
  *
- * videos 의 키는 HYMN_SOURCES 의 key 와 같아야 하며, 없는 버전은 생략해도 됩니다.
- *   id  : YouTube 영상 ID (https://www.youtube.com/watch?v=<id>)
- *   sec : 영상 길이(초)
+ *   md    : 날짜 MMDD
+ *   color : 전례색 (백 · 홍 · 녹 · 자 · 장미)
+ *   picks : 입당(entrance) · 봉헌(offertory) · 성체(communion) · 파견(dismissal) 성가 번호
+ *
+ * 각 번호의 영상은 data/catalog.js 에서 찾습니다.
  */
 
 window.HYMN_SOURCES = [
@@ -18,101 +20,11 @@ window.HYMN_SOURCES = [
 
 window.HYMN_WEEKS = [
   {
-    id: "0426",
-    date: "2026-04-26",
+    md: "0426",
     name: "부활 제4주일",
     note: "성소 주일",
     color: "백",
-    playlist: {
-      title: "0426",
-      visibility: "비공개",
-      url: "https://www.youtube.com/playlist?list=PLDKSn8lRj4Os"
-    },
-    sections: [
-      {
-        key: "entrance",
-        label: "입당",
-        hymns: [
-          {
-            no: 55,
-            title: "착하신 목자",
-            videos: {
-              voice:    { id: "rcadaYVXNPg", sec: 60 },
-              practice: { id: "WEe8W338fzw", sec: 98 },
-              score:    { id: "uEoxQBbaFw8", sec: 194 },
-              full:     { id: "RHnFlTm82A0", sec: 188 }
-            }
-          }
-        ]
-      },
-      {
-        key: "offertory",
-        label: "봉헌",
-        hymns: [
-          {
-            no: 221,
-            title: "받아 주소서",
-            videos: {
-              voice:    { id: "vzPlEGjDv0Y", sec: 70 },
-              practice: { id: "0PbwzxTlhBA", sec: 58 },
-              score:    { id: "8uUsLMuc6UQ", sec: 132 },
-              full:     { id: "UWV5GqCOBOo", sec: 172 }
-            }
-          },
-          {
-            no: 220,
-            title: "생활한 제물",
-            videos: {
-              voice:    { id: "1h8jeiqIF8c", sec: 44 },
-              practice: { id: "g0YQAOadAUA", sec: 36 },
-              score:    { id: "FUAe53xhpvw", sec: 106 },
-              full:     { id: "DfJJIDAM4iE", sec: 148 }
-            }
-          }
-        ]
-      },
-      {
-        key: "communion",
-        label: "성체",
-        hymns: [
-          {
-            no: 180,
-            title: "주님의 작은 그릇",
-            videos: {
-              voice:    { id: "TPZ5vy3JWYg", sec: 91 },
-              practice: { id: "v1EhaFtNho0", sec: 53 },
-              score:    { id: "RuAElpuYxYM", sec: 203 },
-              full:     { id: "-5Qc_tyDJA4", sec: 194 }
-            }
-          },
-          {
-            no: 165,
-            title: "주의 잔치",
-            videos: {
-              voice:    { id: "WoDK4bJExeQ", sec: 72 },
-              practice: { id: "-xxSbTR2Aa8", sec: 49 },
-              score:    { id: "p7HFzLIEVuI", sec: 222 },
-              full:     { id: "JmKw8BybyX8", sec: 226 }
-            }
-          }
-        ]
-      },
-      {
-        key: "dismissal",
-        label: "파견",
-        hymns: [
-          {
-            no: 128,
-            title: "형제여 기뻐하라 알렐루야",
-            videos: {
-              voice:    { id: "niLN_iLoLaQ", sec: 40 },
-              practice: { id: "Ho-G34NnXVA", sec: 60 },
-              score:    { id: "xDSOvxSfR1k", sec: 144 },
-              full:     { id: "p4jutXsQkHE", sec: 141 }
-            }
-          }
-        ]
-      }
-    ]
+    playlist: { title: "0426", visibility: "비공개", url: "https://www.youtube.com/playlist?list=PLDKSn8lRj4Os" },
+    picks: { entrance: [55], offertory: [221, 220], communion: [180, 165], dismissal: [128] }
   }
 ];

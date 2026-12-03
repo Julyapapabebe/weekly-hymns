@@ -10,6 +10,8 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="이번 주 성가리스트">
   <meta property="og:description" content="주일 미사 성가를 테너 파트 음원으로 미리 들어 보세요.">
+  <meta name="apple-mobile-web-app-title" content="성가리스트">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322150c'/%3E%3Cpath d='M28 12h8v12h12v8H36v20h-8V32H16v-8h12z' fill='%23d9b25c'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -27,6 +29,7 @@
       --gold-ink: #8a6414;
       --gold-soft: #f6ead0;
       --on-sec: #ffffff;
+      --danger: #b3372f;
 
       --c-entrance: #1f5fa8;
       --c-offertory: #2c7a4b;
@@ -54,6 +57,7 @@
         --gold-ink: #e3c377;
         --gold-soft: #3a2e17;
         --on-sec: #14100b;
+        --danger: #f08a81;
 
         --c-entrance: #78b0ee;
         --c-offertory: #6fca97;
@@ -69,6 +73,7 @@
 
     /* 위에 고정된 플레이어 뒤로 곡 줄이 가려지지 않도록, 스크롤 위치를 그 높이만큼 띄웁니다 (--stage-h 는 스크립트가 넣습니다) */
     html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--stage-h, 0px) + 12px); }
+    html:has(dialog[open]) { overflow: hidden; }
     body {
       margin: 0;
       background: var(--paper);
@@ -77,10 +82,11 @@
       word-break: keep-all;
       -webkit-font-smoothing: antialiased;
     }
-    button { font: inherit; color: inherit; }
+    button, input, select { font: inherit; color: inherit; }
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .fine { margin: 8px 2px; font-size: 12.5px; color: var(--ink-2); }
 
     .s-entrance  { --sec: var(--c-entrance); }
     .s-offertory { --sec: var(--c-offertory); }
@@ -96,7 +102,7 @@
       border-bottom: 3px solid var(--lit);
     }
     .mast-in { padding-top: 20px; padding-bottom: 20px; }
-    .mast-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mast-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
     .brand {
       margin: 0;
       display: flex; align-items: center; gap: 8px;
@@ -106,14 +112,15 @@
     .brand svg { width: 16px; height: 16px; flex: none; }
     .weekpick { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgba(255, 255, 255, .75); }
     .weekpick select {
-      font: inherit; color: #fff;
+      max-width: 62vw;
+      color: #fff;
       background: rgba(255, 255, 255, .1);
       border: 1px solid rgba(255, 255, 255, .28);
       border-radius: 10px;
       padding: 6px 10px;
       min-height: 36px;
     }
-    .weekpick option { color: #231a11; }
+    .weekpick option, .weekpick optgroup { color: #231a11; }
     .mast-title {
       margin: 12px 0 6px;
       font-size: clamp(27px, 7vw, 42px);
@@ -123,6 +130,7 @@
     .mast-sub {
       margin: 0;
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+      min-height: 26px;
       font-size: 15px; color: rgba(255, 255, 255, .84);
     }
     .lit {
@@ -147,6 +155,21 @@
       font-size: 13.5px;
     }
 
+    /* ───────── 새 목록 만들기 안내 ───────── */
+    .makerbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+      margin: 14px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 14px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .makerbar-text { flex: 1 1 260px; min-width: 0; display: grid; gap: 2px; }
+    .makerbar-text strong { font-size: 15.5px; }
+    .makerbar-text span { font-size: 13px; color: var(--ink-2); }
+    .makerbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .makerbar .btn { min-height: 44px; padding: 6px 16px; font-size: 14.5px; }
+
     /* ───────── 배치 ───────── */
     .layout { display: grid; padding-bottom: 56px; }
 
@@ -155,6 +178,7 @@
       position: sticky; top: 0; z-index: 20;
       margin: 0 -16px;
       background: var(--paper);
+      border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
     .screen {
@@ -184,7 +208,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
       padding: 16px;
       text-align: center;
-      background: rgba(18, 12, 7, .9);
+      background: #120c07;
       color: #fff;
       font-size: 14.5px;
     }
@@ -293,7 +317,9 @@
     }
     .t-text { min-width: 0; display: grid; gap: 1px; }
     .t-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
+    .t-title.is-unknown { font-weight: 600; color: var(--ink-3); }
     .t-sub { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track.is-missing .t-sub { color: var(--danger); font-weight: 700; }
     .len { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
     .ind {
       width: 38px; height: 38px; border-radius: 50%;
@@ -312,8 +338,9 @@
     .track.is-playing .ind svg { display: none; }
     .track.is-playing .eq { display: flex; }
 
-    .track-extra { display: none; justify-content: flex-end; padding: 2px 6px 4px; }
-    .track.is-current .track-extra { display: flex; }
+    /* 지금 고른 곡 아래: YouTube 로 열기 · 다른 영상 연결 */
+    .track-extra { display: none; padding: 2px 6px 6px; }
+    .track.is-current .track-extra { display: grid; justify-items: end; gap: 0; }
     .ext {
       display: inline-flex; align-items: center; gap: 5px;
       min-height: 36px; padding: 0 8px;
@@ -322,7 +349,43 @@
       text-decoration: none;
     }
     .ext:hover { color: var(--ink); background: var(--hover); }
+    .ext-icon { display: inline-flex; }
     .ext svg { width: 15px; height: 15px; }
+    .swap { width: 100%; }
+    .swap summary {
+      display: flex; justify-content: flex-end;
+      min-height: 36px; padding: 0 8px; align-items: center;
+      border-radius: 8px;
+      font-size: 13px; font-weight: 600; color: var(--ink-2);
+      cursor: pointer; list-style: none;
+    }
+    .swap summary::-webkit-details-marker { display: none; }
+    .swap summary::after { content: "▾"; margin-left: 4px; }
+    .swap[open] summary::after { content: "▴"; }
+    .swap summary:hover { color: var(--ink); }
+    .swap-body {
+      margin: 2px 2px 4px;
+      padding: 8px;
+      border: 1px dashed var(--line); border-radius: 12px;
+      display: grid; gap: 4px; justify-items: start;
+    }
+    .swap-row { display: flex; gap: 6px; width: 100%; }
+    .swap-input {
+      flex: 1; min-width: 0;
+      min-height: 42px; padding: 8px 10px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--paper);
+      font-size: 16px;
+    }
+    .chip {
+      min-height: 42px; padding: 0 12px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--card);
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--hover); }
+    .swap-msg { font-size: 12.5px; color: var(--danger); min-height: 1em; padding: 0 4px; }
 
     /* ───────── 아래쪽 버튼 ───────── */
     .actions { display: grid; gap: 10px; margin-top: 20px; }
@@ -336,6 +399,7 @@
       cursor: pointer;
     }
     .btn:hover { background: var(--hover); }
+    .btn:disabled { opacity: .45; cursor: default; }
     .btn svg { width: 18px; height: 18px; flex: none; }
     .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
     .btn.primary svg { fill: currentColor; }
@@ -345,15 +409,122 @@
     .btn small { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 
     .credit { margin: 18px 2px 0; font-size: 12.5px; color: var(--ink-3); }
-    .empty { margin: 40px 0; text-align: center; color: var(--ink-2); }
+    .empty { margin: 24px 0; text-align: center; color: var(--ink-2); }
+
+    /* ───────── 새 목록 만들기 창 ───────── */
+    dialog.sheet {
+      width: min(940px, calc(100vw - 16px));
+      max-height: calc(100vh - 16px);
+      max-height: calc(100dvh - 16px);
+      padding: 0;
+      border: 1px solid var(--line); border-radius: 18px;
+      background: var(--card); color: var(--ink);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .4);
+      overflow: hidden;
+    }
+    dialog.sheet[open] { display: flex; flex-direction: column; }
+    dialog.sheet::backdrop { background: rgba(20, 12, 6, .6); }
+    .sheet-head {
+      flex: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 12px 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-head h2 { margin: 0; font-size: 17px; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      border: 0; border-radius: 50%;
+      background: transparent;
+      font-size: 24px; line-height: 1;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--hover); }
+    .sheet-body { padding: 16px 18px 18px; overflow: auto; }
+
+    .drop {
+      position: relative;
+      display: grid; gap: 6px; justify-items: center;
+      padding: 36px 16px;
+      border: 2px dashed var(--gold); border-radius: 16px;
+      background: var(--gold-soft);
+      text-align: center;
+      cursor: pointer;
+    }
+    .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .drop:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .drop.is-over { background: var(--hover); }
+    .drop strong { font-size: 18px; }
+    .drop span { font-size: 13.5px; color: var(--ink-2); max-width: 30em; }
+    .mk-or { display: grid; justify-items: center; gap: 4px; margin-top: 8px; }
+
+    .mk-status {
+      margin: 0 0 14px; padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--well);
+      font-size: 14px; font-weight: 600;
+    }
+    .mk-status:empty { display: none; }
+    .mk-grid { display: grid; gap: 16px; }
+    .mk-figure {
+      margin: 0;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .mk-figure img { display: block; width: 100%; max-height: 38vh; object-fit: contain; }
+    #mk-fields { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 12px; }
+    #mk-fields legend { padding: 0; margin-bottom: 10px; font-size: 14.5px; font-weight: 800; }
+    #mk-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+    #mk-form label small { font-weight: 600; }
+    #mk-form input, #mk-form select {
+      width: 100%; min-height: 46px; padding: 8px 12px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--paper);
+      font-size: 17px; font-weight: 700; color: var(--ink);
+    }
+    .mk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mk-nums { display: grid; gap: 12px; }
+    .mk-nums label { padding-left: 10px; border-left: 4px solid var(--sec); }
+    .mk-nums label > b { color: var(--sec); font-size: 14px; }
+    .mk-nums input { font-size: 24px !important; font-weight: 900 !important; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    .mk-hint { min-height: 1.3em; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+    .mk-error { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--danger); }
+    .mk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .mk-actions .btn.primary { flex: 1 1 240px; }
+    .mk-rawbox { margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+    .mk-rawbox summary { cursor: pointer; }
+    .mk-rawbox pre {
+      margin: 8px 0 0; padding: 10px;
+      border-radius: 10px;
+      background: var(--well);
+      white-space: pre-wrap; word-break: break-all;
+      font-size: 12.5px;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 60;
+      transform: translateX(-50%);
+      width: max-content; max-width: min(92vw, 560px);
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--ink); color: var(--paper);
+      font-size: 14.5px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+    }
 
     /* ───────── 넓은 화면 ───────── */
+    @media (min-width: 760px) {
+      .mk-grid.has-image { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+      .mk-figure img { max-height: 64vh; }
+    }
+
     @media (min-width: 900px) {
       .mast-in { padding-top: 28px; padding-bottom: 28px; }
+      .makerbar { margin: 20px 0 0; }
       .layout {
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
         align-items: start; gap: 28px;
-        padding-top: 28px;
+        padding-top: 20px;
       }
       .stage {
         top: 24px; margin: 0;
@@ -395,7 +566,7 @@
           이번 주 성가리스트
         </h1>
         <label class="weekpick" id="weekpick" hidden>
-          <span>주일 선택</span>
+          <span>목록 선택</span>
           <select id="week-select"></select>
         </label>
       </div>
@@ -412,7 +583,19 @@
       이 화면을 파일로 직접 열면 YouTube 정책 때문에 화면 안 재생이 막힐 수 있습니다.
       폴더의 <b>성가리스트 열기.command</b>를 더블클릭해서 열거나, 각 곡의 <b>YouTube에서 열기</b>를 이용하세요.
     </p>
-    <p class="empty" id="empty" hidden>표시할 성가리스트가 없습니다. data/weeks.js 파일을 확인해 주세요.</p>
+
+    <section class="makerbar" aria-label="새 성가리스트 만들기">
+      <div class="makerbar-text">
+        <strong>성가표 이미지로 새 목록 만들기</strong>
+        <span>이미지에서 입당·봉헌·성체·파견 번호를 읽고, 번호가 맞는지 확인을 받은 뒤 음원 목록을 만듭니다.</span>
+      </div>
+      <div class="makerbar-actions">
+        <button type="button" class="btn primary" id="btn-upload">이미지 올리기</button>
+        <button type="button" class="btn" id="btn-manual">번호 직접 입력</button>
+      </div>
+    </section>
+
+    <p class="empty" id="empty" hidden>아직 목록이 없습니다. 위의 ‘이미지 올리기’로 이번 주 성가리스트를 만들어 보세요.</p>
   </div>
 
   <main class="wrap layout" id="app">
@@ -462,8 +645,16 @@
       <div class="actions">
         <button type="button" class="btn primary" id="btn-all">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.5-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>
-          처음부터 전체 듣기
+          <span>처음부터 전체 듣기</span>
         </button>
+        <button type="button" class="btn" id="btn-share">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+          <span>이 목록 공유 링크 복사</span>
+        </button>
+        <a class="btn" id="btn-queue" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>
+          <span>YouTube에서 이어서 듣기</span>
+        </a>
         <a class="btn" id="btn-playlist" target="_blank" rel="noopener" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>
           <span id="playlist-text">YouTube 재생목록</span>
@@ -475,15 +666,87 @@
     </section>
   </main>
 
+  <dialog class="sheet" id="maker" aria-labelledby="maker-title">
+    <div class="sheet-head">
+      <h2 id="maker-title">새 성가리스트 만들기</h2>
+      <button type="button" class="icon-btn" id="mk-close" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-body">
+      <div id="mk-pick">
+        <label class="drop" id="mk-drop">
+          <input type="file" id="mk-file" accept="image/*">
+          <strong>성가표 이미지 고르기</strong>
+          <span>사진이나 화면 캡처를 고르거나 여기에 끌어다 놓으세요. 복사해 둔 이미지는 붙여넣기(Ctrl/⌘+V)도 됩니다.</span>
+        </label>
+        <p class="fine">이미지는 이 기기 안에서만 읽습니다. 어디에도 전송하거나 저장하지 않습니다.</p>
+        <div class="mk-or">
+          <button type="button" class="btn" id="mk-manual">이미지 없이 번호 직접 입력</button>
+        </div>
+      </div>
+
+      <div id="mk-review" hidden>
+        <p class="mk-status" id="mk-status" role="status"></p>
+        <div class="mk-grid" id="mk-grid">
+          <figure class="mk-figure" id="mk-figure" hidden><img id="mk-preview" alt="올린 성가표 이미지"></figure>
+          <form id="mk-form" novalidate>
+            <fieldset id="mk-fields">
+              <legend>날짜와 성가 번호가 원본과 맞는지 확인해 주세요</legend>
+              <div class="mk-two">
+                <label><span>날짜</span><input id="mk-date" inputmode="numeric" placeholder="12/06" maxlength="10" autocomplete="off"></label>
+                <label><span>전례색 <small>(선택)</small></span>
+                  <select id="mk-color">
+                    <option value="">표시 안 함</option>
+                    <option>백</option><option>홍</option><option>녹</option><option>자</option><option>장미</option><option>흑</option>
+                  </select>
+                </label>
+              </div>
+              <label><span>주일 이름 <small>(선택)</small></span><input id="mk-name" placeholder="대림 제2주일" maxlength="40" autocomplete="off"></label>
+              <label><span>메모 <small>(선택)</small></span><input id="mk-note" placeholder="예: 성소 주일" maxlength="40" autocomplete="off"></label>
+              <div class="mk-nums">
+                <label class="s-entrance"><b>입당</b><input id="mk-entrance" inputmode="numeric" placeholder="예: 89" maxlength="40" autocomplete="off"><span class="mk-hint" id="mk-entrance-hint"></span></label>
+                <label class="s-offertory"><b>봉헌</b><input id="mk-offertory" inputmode="numeric" placeholder="예: 513 210" maxlength="40" autocomplete="off"><span class="mk-hint" id="mk-offertory-hint"></span></label>
+                <label class="s-communion"><b>성체</b><input id="mk-communion" inputmode="numeric" placeholder="예: 157 498" maxlength="40" autocomplete="off"><span class="mk-hint" id="mk-communion-hint"></span></label>
+                <label class="s-dismissal"><b>파견</b><input id="mk-dismissal" inputmode="numeric" placeholder="예: 88" maxlength="40" autocomplete="off"><span class="mk-hint" id="mk-dismissal-hint"></span></label>
+              </div>
+            </fieldset>
+            <p class="fine">두 곡은 띄어쓰기로 구분합니다. 화답송과 ‘신앙의 신비여’는 목록에 넣지 않습니다.</p>
+            <p class="mk-error" id="mk-error" role="alert" hidden></p>
+            <div class="mk-actions">
+              <button type="submit" class="btn primary" id="mk-submit">번호가 맞습니다 · 목록 만들기</button>
+              <button type="button" class="btn" id="mk-again">다른 이미지</button>
+              <button type="button" class="btn" id="mk-stop" hidden>인식 중단</button>
+            </div>
+          </form>
+        </div>
+        <details class="mk-rawbox" id="mk-rawbox" hidden>
+          <summary>이미지에서 읽은 글 보기</summary>
+          <pre id="mk-raw"></pre>
+        </details>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
   <noscript><p class="wrap empty">이 페이지는 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
 
   <script src="data/weeks.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="ocr/parse.js"></script>
+  <script src="ocr/ocr.js"></script>
   <script>
   (() => {
     'use strict';
 
-    const WEEKS = Array.isArray(window.HYMN_WEEKS) ? window.HYMN_WEEKS : [];
+    const BUILTIN = Array.isArray(window.HYMN_WEEKS) ? window.HYMN_WEEKS : [];
     const SOURCES = Array.isArray(window.HYMN_SOURCES) ? window.HYMN_SOURCES : [];
+    const CATALOG = (window.HYMN_CATALOG && window.HYMN_CATALOG.hymns) || {};
+    const SECTIONS = [
+      { key: 'entrance', label: '입당', param: 'e' },
+      { key: 'offertory', label: '봉헌', param: 'o' },
+      { key: 'communion', label: '성체', param: 'c' },
+      { key: 'dismissal', label: '파견', param: 's' }
+    ];
     const RATES = [0.75, 1, 1.25];
     // 전례색: [표시 색, 테두리·강조 색]
     const LIT = {
@@ -507,6 +770,10 @@
       150: '이 영상은 다른 사이트 안에서의 재생이 제한되어 있습니다.',
       153: '지금 주소로는 YouTube 화면 안 재생이 허용되지 않습니다.'
     };
+    const CUSTOM = { key: 'custom', label: '직접 연결한 영상', channel: '' };
+    const MAX_SAVED = 20;
+    const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const PAGE = location.href.split(/[?#]/)[0];
 
     const $ = (id) => document.getElementById(id);
     const root = document.documentElement;
@@ -524,7 +791,7 @@
     };
 
     const state = {
-      week: null,
+      week: null,        // { id, origin, spec, playlist, sections }
       tracks: [],        // [{ section, hymn }]
       index: 0,
       source: null,      // 선택한 음원 key
@@ -536,6 +803,7 @@
       loadedId: null,    // 플레이어에 올라가 있는 영상
       wantPlay: false    // 준비되면 바로 재생할지
     };
+    let weeks = { saved: [], builtin: [], all: [] };
     let player = null;
     let rows = [];
 
@@ -558,20 +826,175 @@
       const m = Math.floor(sec / 60), s = sec % 60;
       return (m ? `${m}분 ` : '') + `${s}초`;
     };
+    const mdText = (md) => md.slice(0, 2) + '/' + md.slice(2);
     const sourceByKey = (key) => SOURCES.find((s) => s.key === key);
     const current = () => state.tracks[state.index];
     const watchUrl = (id) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+    const searchUrl = (no) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`가톨릭 성가 ${no}번 테너`);
     const rowLabel = (row, isCurrent) =>
       `${row.section.label} ${row.hymn.no}번 ${row.hymn.title || ''}` + (isCurrent && state.playing ? ' 일시정지' : ' 재생');
 
-    /** 선택한 음원이 그 곡에 없으면, 있는 것 중 첫 번째로 대신합니다. */
+    /* ───────── 목록 정보(spec) 다루기 ─────────
+     * spec = { md: '1206', name, note, color, picks: { entrance: [89], … }, videos: { '89': '영상ID' } }
+     * 주소(공유 링크)나 저장소에서 온 값은 반드시 cleanSpec 을 거칩니다.
+     */
+
+    const validMd = (md) => /^\d{4}$/.test(md) && +md.slice(0, 2) >= 1 && +md.slice(0, 2) <= 12 &&
+      +md.slice(2) >= 1 && +md.slice(2) <= DAYS[+md.slice(0, 2) - 1];
+    const validVideoId = (id) => typeof id === 'string' && /^[\w-]{11}$/.test(id);
+    const cleanText = (value, max) => String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+
+    function cleanSpec(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const md = String(raw.md || '');
+      if (!validMd(md)) return null;
+      const picks = {};
+      let total = 0;
+      for (const s of SECTIONS) {
+        const list = raw.picks && Array.isArray(raw.picks[s.key]) ? raw.picks[s.key] : [];
+        picks[s.key] = list.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 999).slice(0, 6);
+        total += picks[s.key].length;
+      }
+      if (!total) return null;
+      const used = new Set(SECTIONS.flatMap((s) => picks[s.key]));
+      const videos = {};
+      for (const [no, id] of Object.entries(raw.videos && typeof raw.videos === 'object' ? raw.videos : {})) {
+        if (used.has(Number(no)) && validVideoId(id)) videos[Number(no)] = id;
+      }
+      return { md, name: cleanText(raw.name, 40), note: cleanText(raw.note, 40), color: LIT[raw.color] ? raw.color : '', picks, videos };
+    }
+
+    const signature = (spec) => spec.md + '|' + SECTIONS.map((s) => spec.picks[s.key].join('.')).join('|');
+    const cloneSpec = (spec) => JSON.parse(JSON.stringify(spec));
+
+    /** 공유 링크: ?d=1206&t=대림 제2주일&k=자&e=89&o=513.210&c=157.498&s=88 (&v=번호*영상ID.번호*영상ID) */
+    function shareUrl(spec) {
+      const p = new URLSearchParams();
+      p.set('d', spec.md);
+      if (spec.name) p.set('t', spec.name);
+      if (spec.note) p.set('n', spec.note);
+      if (spec.color) p.set('k', spec.color);
+      for (const s of SECTIONS) if (spec.picks[s.key].length) p.set(s.param, spec.picks[s.key].join('.'));
+      const pairs = Object.entries(spec.videos || {}).map(([no, id]) => no + '*' + id);
+      if (pairs.length) p.set('v', pairs.join('.'));
+      return PAGE + '?' + p.toString();
+    }
+
+    function specFromQuery(search) {
+      const p = new URLSearchParams(search);
+      if (!p.has('d')) return null;
+      const picks = {};
+      for (const s of SECTIONS) picks[s.key] = (p.get(s.param) || '').split('.').filter(Boolean).map(Number);
+      const videos = {};
+      for (const pair of (p.get('v') || '').split('.')) {
+        const [no, id] = pair.split('*');
+        if (no && id) videos[no] = id;
+      }
+      return cleanSpec({ md: p.get('d'), name: p.get('t'), note: p.get('n'), color: p.get('k'), picks, videos });
+    }
+
+    function toMd(value) {
+      const s = String(value || '').normalize('NFKC').trim();
+      const m = /^(\d{1,2})\s*(?:[./-]|월)\s*(\d{1,2})(?:\s*일)?$/.exec(s) || /^(\d{2})(\d{2})$/.exec(s);
+      if (!m) return '';
+      const md = m[1].padStart(2, '0') + m[2].padStart(2, '0');
+      return validMd(md) ? md : '';
+    }
+
+    function toNumbers(value) {
+      const s = String(value || '').normalize('NFKC').replace(/(\d)\s*번/g, '$1').trim();
+      if (!s) return [];
+      const tokens = s.split(/[\s,·ㆍ/.]+/u).filter(Boolean);
+      if (!tokens.every((t) => /^\d{1,3}$/.test(t) && +t > 0)) throw new Error('1~999 사이의 성가 번호를 띄어쓰기로 구분해 주세요.');
+      return tokens.map(Number);
+    }
+
+    function toVideoId(value) {
+      const s = String(value || '').trim();
+      if (validVideoId(s)) return s;
+      try {
+        const u = new URL(s);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+        const host = u.hostname.replace(/^(www|m|music)\./, '');
+        let id = '';
+        if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+        else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+          id = u.pathname === '/watch' ? u.searchParams.get('v') : (u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1];
+        }
+        return validVideoId(id) ? id : '';
+      } catch (e) { return ''; }
+    }
+
+    /* ───────── 목록 만들기 · 저장 ───────── */
+
+    function hymnOf(no, spec) {
+      const row = CATALOG[String(no)];
+      const videos = {};
+      if (row && row[1]) {
+        for (const [key, v] of Object.entries(row[1])) {
+          if (Array.isArray(v) && validVideoId(v[0])) videos[key] = { id: v[0], sec: v[1] || 0, channel: v[2] || '' };
+        }
+      }
+      if (spec.videos[no]) videos.custom = { id: spec.videos[no], sec: 0, channel: '' };
+      return { no, title: (row && row[0]) || '', videos };
+    }
+
+    function weekOf(spec, origin, playlist) {
+      return {
+        id: origin + ':' + signature(spec),
+        origin,
+        spec,
+        playlist: playlist || null,
+        sections: SECTIONS
+          .map((s) => ({ key: s.key, label: s.label, hymns: spec.picks[s.key].map((no) => hymnOf(no, spec)) }))
+          .filter((s) => s.hymns.length)
+      };
+    }
+
+    function savedSpecs() {
+      const list = store.get('lists', []);
+      return (Array.isArray(list) ? list : []).map(cleanSpec).filter(Boolean);
+    }
+
+    function loadWeeks() {
+      const seen = new Set();
+      const saved = [];
+      for (const spec of savedSpecs()) {
+        if (seen.has(signature(spec))) continue;
+        seen.add(signature(spec));
+        saved.push(weekOf(spec, 'saved'));
+      }
+      const builtin = [];
+      for (const raw of BUILTIN) {
+        const spec = cleanSpec(raw);
+        if (!spec || seen.has(signature(spec))) continue;
+        seen.add(signature(spec));
+        builtin.push(weekOf(spec, 'builtin', raw.playlist));
+      }
+      weeks = { saved, builtin, all: [...saved, ...builtin] };
+    }
+
+    function saveSpec(spec) {
+      const sig = signature(spec);
+      const list = savedSpecs().filter((s) => signature(s) !== sig);
+      list.unshift(spec);
+      store.set('lists', list.slice(0, MAX_SAVED));
+    }
+
+    /** 선택한 음원이 그 곡에 없으면, 있는 것 중 첫 번째로 대신합니다. 직접 연결한 영상이 있으면 그것이 먼저입니다. */
     function videoOf(track) {
       if (!track) return null;
       const videos = track.hymn.videos || {};
-      const order = [state.source, ...SOURCES.map((s) => s.key), ...Object.keys(videos)];
+      const order = ['custom', state.source, ...SOURCES.map((s) => s.key)];
       for (const key of order) {
-        if (key && videos[key] && videos[key].id) {
-          return { key, id: videos[key].id, sec: videos[key].sec || 0, source: sourceByKey(key), fallback: key !== state.source };
+        const v = key && videos[key];
+        if (v && v.id) {
+          const source = sourceByKey(key) || CUSTOM;
+          return {
+            key, id: v.id, sec: v.sec || 0, source,
+            channel: v.channel || source.channel || '',
+            fallback: key !== 'custom' && key !== state.source
+          };
         }
       }
       return null;
@@ -580,32 +1003,42 @@
     /* ───────── 그리기 ───────── */
 
     function renderMast() {
-      const w = state.week;
-      const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(w.date || '');
-      const dateText = d ? `${d[2]}/${d[3]}` : (w.id || '');
+      const spec = state.week.spec;
+      const dateText = mdText(spec.md);
       $('w-date').textContent = dateText;
-      $('w-name').textContent = w.name || '';
-      $('w-note').textContent = w.note || '';
-      $('w-note').hidden = !w.note;
+      $('w-name').textContent = spec.name;
+      $('w-note').textContent = spec.note;
+      $('w-note').hidden = !spec.note;
 
-      const lit = LIT[w.color] || LIT['백'];
-      $('w-lit').hidden = !w.color;
-      $('w-lit-text').textContent = w.color ? '전례색 ' + w.color : '';
+      const lit = LIT[spec.color] || LIT['백'];
+      $('w-lit').hidden = !spec.color;
+      $('w-lit-text').textContent = spec.color ? '전례색 ' + spec.color : '';
       root.style.setProperty('--lit-fill', lit[0]);
       root.style.setProperty('--lit', lit[1]);
 
-      document.title = ['이번 주 성가리스트', [dateText, w.name].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+      document.title = ['이번 주 성가리스트', [dateText, spec.name].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
 
       // 비공개 재생목록은 만든 사람만 열 수 있으므로 버튼을 보여 주지 않습니다.
-      const pl = w.playlist || {};
+      const pl = state.week.playlist || {};
       const link = $('btn-playlist');
-      const shareable = !!pl.url && pl.visibility !== '비공개';
+      const shareable = typeof pl.url === 'string' && pl.url.startsWith('https://www.youtube.com/') && pl.visibility !== '비공개';
       link.hidden = !shareable;
       if (shareable) {
         link.href = pl.url;
-        $('playlist-text').textContent = `YouTube 재생목록 ‘${pl.title || w.id}’`;
+        $('playlist-text').textContent = `YouTube 재생목록 ‘${pl.title || spec.md}’`;
         $('playlist-vis').textContent = pl.visibility ? `(${pl.visibility})` : '';
       }
+    }
+
+    function renderWeekPicker() {
+      const picker = $('week-select');
+      const option = (w) => el('option', { value: w.id, text: [mdText(w.spec.md), w.spec.name].filter(Boolean).join(' ') });
+      const groups = [];
+      if (weeks.saved.length) groups.push(el('optgroup', { label: '만들거나 받은 목록' }, weeks.saved.map(option)));
+      if (weeks.builtin.length) groups.push(el('optgroup', { label: '기본 목록' }, weeks.builtin.map(option)));
+      picker.replaceChildren(...groups);
+      $('weekpick').hidden = weeks.all.length < 2;
+      if (state.week && weeks.all.some((w) => w.id === state.week.id)) picker.value = state.week.id;
     }
 
     function renderList() {
@@ -613,20 +1046,39 @@
       groups.replaceChildren();
       rows = [];
       let index = 0;
-      for (const section of state.week.sections || []) {
-        const items = (section.hymns || []).map((hymn) => {
+      for (const section of state.week.sections) {
+        const items = section.hymns.map((hymn) => {
           const i = index++;
+          const title = el('span', { class: 't-title' + (hymn.title ? '' : ' is-unknown'), text: hymn.title || '곡명 미등록' });
           const sub = el('span', { class: 't-sub' });
           const len = el('span', { class: 'len' });
-          const ext = el('a', { class: 'ext', target: '_blank', rel: 'noopener' },
-            el('span', { text: 'YouTube에서 열기' }), el('span', { svg: ICON.ext, style: 'display:inline-flex' }));
           const button = el('button', { type: 'button', class: 'track-main', onclick: () => onRowClick(i) },
             el('span', { class: 'no', text: String(hymn.no) }),
-            el('span', { class: 't-text' }, el('span', { class: 't-title', text: hymn.title || '' }), sub),
+            el('span', { class: 't-text' }, title, sub),
             len,
             el('span', { class: 'ind', 'aria-hidden': 'true', svg: ICON.play + '<span class="eq"><i></i><i></i><i></i></span>' }));
-          const li = el('li', { class: 'track' }, button, el('div', { class: 'track-extra' }, ext));
-          rows.push({ li, button, sub, len, ext, hymn, section });
+
+          const ext = el('a', { class: 'ext', target: '_blank', rel: 'noopener' },
+            el('span', { text: 'YouTube에서 열기' }), el('span', { class: 'ext-icon', svg: ICON.ext }));
+          const find = el('a', { class: 'ext', target: '_blank', rel: 'noopener', href: searchUrl(hymn.no) },
+            el('span', { text: 'YouTube에서 테너 검색' }), el('span', { class: 'ext-icon', svg: ICON.ext }));
+          const input = el('input', {
+            type: 'text', class: 'swap-input', placeholder: 'YouTube 주소 붙여넣기', maxlength: '300', autocomplete: 'off',
+            'aria-label': `${hymn.no}번에 연결할 YouTube 주소`
+          });
+          const message = el('span', { class: 'swap-msg', role: 'status' });
+          const apply = el('button', { type: 'button', class: 'chip', text: '연결', onclick: () => onSwap(i, input, message) });
+          const reset = el('button', { type: 'button', class: 'chip', text: '연결 해제', onclick: () => onSwapReset(i) });
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); onSwap(i, input, message); }
+          });
+          const swap = el('details', { class: 'swap' },
+            el('summary', { text: '다른 영상 연결' }),
+            el('div', { class: 'swap-body' }, find, el('div', { class: 'swap-row' }, input, apply, reset), message));
+          if (!videoOf({ hymn })) swap.open = true;
+
+          const li = el('li', { class: 'track' }, button, el('div', { class: 'track-extra' }, ext, swap));
+          rows.push({ li, button, sub, len, ext, reset, hymn, section });
           return li;
         });
         groups.append(el('section', { class: 'group s-' + section.key },
@@ -641,26 +1093,37 @@
 
       // 목록
       let total = 0;
+      let missing = 0;
+      const ids = [];
       rows.forEach((row, i) => {
         const v = videoOf(state.tracks[i]);
         const isCurrent = i === state.index;
         row.li.classList.toggle('is-current', isCurrent);
         row.li.classList.toggle('is-playing', isCurrent && state.playing);
-        row.sub.textContent = v ? [v.source ? v.source.channel : '', v.fallback && v.source ? v.source.label + ' 버전으로 대신' : ''].filter(Boolean).join(' · ') : '연결된 영상 없음';
+        row.li.classList.toggle('is-missing', !v);
+        row.sub.textContent = v
+          ? [v.channel || v.source.label, v.fallback ? v.source.label + ' 버전으로 대신' : ''].filter(Boolean).join(' · ')
+          : '영상 연결 필요';
         row.len.textContent = v && v.sec ? clock(v.sec) : '';
-        if (v) row.ext.href = watchUrl(v.id); else row.ext.removeAttribute('href');
+        row.ext.hidden = !v;
+        if (v) row.ext.href = watchUrl(v.id);
+        row.reset.hidden = !row.hymn.videos.custom;
         row.button.setAttribute('aria-current', isCurrent ? 'true' : 'false');
         row.button.setAttribute('aria-label', rowLabel(row, isCurrent));
-        if (v) total += v.sec || 0;
+        if (v) { total += v.sec || 0; ids.push(v.id); } else missing++;
       });
-      $('total').textContent = `${rows.length}곡` + (total ? ` · ${longClock(total)}` : '');
+      $('total').textContent = [`${rows.length}곡`, total ? longClock(total) : '', missing ? `영상 없는 곡 ${missing}` : ''].filter(Boolean).join(' · ');
+
+      const queue = $('btn-queue');
+      queue.hidden = !ids.length;
+      if (ids.length) queue.href = 'https://www.youtube.com/watch_videos?video_ids=' + ids.join(',');
 
       // 지금 듣는 곡
       const now = $('now');
       now.className = 'now' + (track ? ' s-' + track.section.key : '');
-      $('now-title').textContent = track ? `${track.hymn.no} ${track.hymn.title || ''}` : '';
+      $('now-title').textContent = track ? `${track.hymn.no} ${track.hymn.title || ''}`.trim() : '';
       $('now-sub').textContent = track
-        ? [track.section.label, video && video.source ? video.source.label : '', video && video.source ? video.source.channel : ''].filter(Boolean).join(' · ')
+        ? [track.section.label, video ? video.source.label : '영상 연결 필요', video ? video.channel : ''].filter(Boolean).join(' · ')
         : '';
 
       // 음원 선택
@@ -691,16 +1154,28 @@
       }
     }
 
-    /* ───────── 화면 위 안내 ───────── */
+    /* ───────── 안내 ───────── */
 
-    function showMessage(text, videoId) {
+    function showMessage(text, href, linkText) {
       $('screen-msg-text').textContent = text;
       const link = $('screen-msg-link');
-      link.hidden = !videoId;
-      if (videoId) link.href = watchUrl(videoId);
+      link.hidden = !href;
+      if (href) {
+        link.href = href;
+        link.textContent = linkText || 'YouTube에서 열기';
+      }
       $('screen-msg').hidden = false;
     }
     function clearMessage() { $('screen-msg').hidden = true; }
+
+    let toastTimer = 0;
+    function toast(text) {
+      const node = $('toast');
+      node.textContent = text;
+      node.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { node.hidden = true; }, 5000);
+    }
 
     /* ───────── 재생 제어 ───────── */
 
@@ -711,14 +1186,19 @@
     }
 
     function loadCurrent(play) {
-      const video = videoOf(current());
+      const track = current();
+      const video = videoOf(track);
       clearMessage();
       $('screen').style.backgroundImage = video ? `url("https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg")` : '';
-      state.wantPlay = !!play;
+      state.wantPlay = !!play && !!video;
       if (!video) {
         state.playing = false;
+        state.loadedId = null;
         if (state.ready) player.stopVideo();
-        showMessage('이 곡에는 연결된 영상이 없습니다.', null);
+        if (track) {
+          showMessage('이 곡에는 아직 연결된 영상이 없습니다. 목록의 ‘다른 영상 연결’에 YouTube 주소를 붙여 넣어 주세요.',
+            searchUrl(track.hymn.no), 'YouTube에서 테너 검색');
+        }
         return;
       }
       if (!state.ready) return;   // 준비되면 onReady 에서 이어서 처리합니다
@@ -732,11 +1212,12 @@
     }
 
     function onRowClick(index) {
-      if (index === state.index && state.ready && state.loadedId) togglePlay();
+      if (index === state.index && state.ready && state.loadedId && videoOf(current())) togglePlay();
       else select(index, true);
     }
 
     function togglePlay() {
+      if (!videoOf(current())) { loadCurrent(false); return; }
       if (!state.ready) { state.wantPlay = true; return; }
       if (state.playing) player.pauseVideo(); else player.playVideo();
     }
@@ -770,7 +1251,7 @@
       script.async = true;
       script.onerror = () => {
         const v = videoOf(current());
-        showMessage('YouTube 플레이어를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.', v && v.id);
+        showMessage('YouTube 플레이어를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.', v ? watchUrl(v.id) : '');
       };
       document.head.append(script);
     }
@@ -807,6 +1288,16 @@
         state.playing = true;
         clearMessage();
         applyRate();
+        // 직접 연결한 영상처럼 길이를 모르는 곡은 재생이 시작될 때 채웁니다.
+        const video = videoOf(current());
+        if (video && !video.sec) {
+          const seconds = Math.round(player.getDuration() || 0);
+          if (seconds > 0) {
+            current().hymn.videos[video.key].sec = seconds;
+            refresh();
+            return;
+          }
+        }
       } else if (event.data === S.PAUSED || event.data === S.CUED) {
         state.playing = false;
       } else if (event.data === S.ENDED) {
@@ -815,9 +1306,13 @@
           player.playVideo();
           return;
         }
-        if (state.continuous && state.index < state.tracks.length - 1) {
-          select(state.index + 1, true);
-          return;
+        if (state.continuous) {
+          let next = state.index + 1;
+          while (next < state.tracks.length && !videoOf(state.tracks[next])) next++;   // 영상 없는 곡은 건너뜁니다
+          if (next < state.tracks.length) {
+            select(next, true);
+            return;
+          }
         }
         state.playing = false;
       }
@@ -827,8 +1322,256 @@
     function onError(event) {
       state.playing = false;
       const video = videoOf(current());
-      showMessage(ERRORS[event.data] || '영상을 재생할 수 없습니다.', video && video.id);
+      showMessage(ERRORS[event.data] || '영상을 재생할 수 없습니다.', video ? watchUrl(video.id) : '');
       refreshTransport();
+    }
+
+    /* ───────── 목록 열기 · 공유 ───────── */
+
+    function syncUrl(week) {
+      const url = week.origin === 'builtin' ? PAGE : shareUrl(week.spec);
+      try {
+        if (url !== location.href) history.replaceState(null, '', url);
+      } catch (e) { /* 주소를 바꿀 수 없는 환경에서는 그대로 둡니다 */ }
+    }
+
+    function setWeek(week, index, play) {
+      state.week = week;
+      state.tracks = [];
+      for (const section of week.sections) {
+        for (const hymn of section.hymns) state.tracks.push({ section, hymn });
+      }
+      $('app').hidden = false;
+      $('empty').hidden = true;
+      const picker = $('week-select');
+      if ([...picker.options].some((o) => o.value === week.id)) picker.value = week.id;
+      store.set('last', week.id);
+      syncUrl(week);
+      renderMast();
+      renderList();
+      select(index || 0, !!play);
+    }
+
+    /** 새로 만들었거나 링크로 받은 목록을 저장하고 엽니다. */
+    function openSpec(raw, index, play) {
+      const spec = cleanSpec(raw);
+      if (!spec) return false;
+      saveSpec(spec);
+      loadWeeks();
+      renderWeekPicker();
+      const sig = signature(spec);
+      setWeek(weeks.saved.find((w) => signature(w.spec) === sig) || weekOf(spec, 'saved'), index || 0, !!play);
+      return true;
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) { /* 아래 방법으로 한 번 더 시도합니다 */ }
+      const area = el('textarea', { readonly: true, style: 'position:fixed;left:0;top:0;opacity:0' });
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.remove();
+      return ok;
+    }
+
+    async function copyShare() {
+      if (!state.week) return;
+      const url = shareUrl(state.week.spec);
+      const ok = await copyText(url);
+      if (!ok) {
+        try { history.replaceState(null, '', url); } catch (e) { /* 그대로 둡니다 */ }
+      }
+      toast(ok ? '공유 링크를 복사했습니다. 카카오톡 등에 붙여 넣어 보내세요.' : '자동으로 복사하지 못했습니다. 주소창의 주소를 복사해 주세요.');
+    }
+
+    function onSwap(index, input, message) {
+      const id = toVideoId(input.value);
+      if (!id) {
+        message.textContent = 'YouTube 영상 주소를 확인해 주세요. (예: https://youtu.be/…)';
+        input.focus();
+        return;
+      }
+      const hymn = state.tracks[index].hymn;
+      const spec = cloneSpec(state.week.spec);
+      spec.videos[hymn.no] = id;
+      if (openSpec(spec, index, false)) toast(`${hymn.no}번에 영상을 연결했습니다. 공유 링크에도 함께 담깁니다.`);
+    }
+
+    function onSwapReset(index) {
+      const hymn = state.tracks[index].hymn;
+      const spec = cloneSpec(state.week.spec);
+      delete spec.videos[hymn.no];
+      openSpec(spec, index, false);
+    }
+
+    /* ───────── 새 목록 만들기 (이미지 올리기 → 번호 확인) ───────── */
+
+    const maker = { token: 0, controller: null, objectUrl: null };
+
+    function makerStep(step) {
+      $('mk-pick').hidden = step !== 'pick';
+      $('mk-review').hidden = step !== 'review';
+    }
+    function makerStatus(text) { $('mk-status').textContent = text; }
+    function makerBusy(on) {
+      $('mk-fields').disabled = on;
+      $('mk-submit').disabled = on;
+      $('mk-stop').hidden = !on;
+    }
+    function makerAbort() {
+      maker.token++;
+      if (maker.controller) { maker.controller.abort(); maker.controller = null; }
+    }
+
+    function fillMaker(draft) {
+      $('mk-date').value = draft.date || '';
+      $('mk-name').value = draft.day || '';
+      $('mk-note').value = draft.note || '';
+      $('mk-color').value = LIT[draft.color] ? draft.color : '';
+      for (const s of SECTIONS) $('mk-' + s.key).value = draft[s.key] || '';
+      updateHints();
+    }
+
+    /** 번호 칸 아래에 곡명을 보여 줍니다. 표에 없는 번호는 만든 뒤 영상을 연결할 수 있다고 알려 줍니다. */
+    function updateHints() {
+      for (const s of SECTIONS) {
+        let text = '';
+        try {
+          text = toNumbers($('mk-' + s.key).value).map((no) => {
+            const row = CATALOG[String(no)];
+            return row && row[0] ? `${no} ${row[0]}` : `${no} (처음 쓰는 번호 · 만든 뒤 영상 연결)`;
+          }).join(' · ');
+        } catch (e) { text = e.message; }
+        $('mk-' + s.key + '-hint').textContent = text;
+      }
+    }
+
+    function makerReset() {
+      makerAbort();
+      if (maker.objectUrl) { URL.revokeObjectURL(maker.objectUrl); maker.objectUrl = null; }
+      $('mk-preview').removeAttribute('src');
+      $('mk-figure').hidden = true;
+      $('mk-grid').classList.remove('has-image');
+      $('mk-file').value = '';
+      $('mk-raw').textContent = '';
+      $('mk-rawbox').hidden = true;
+      $('mk-rawbox').open = false;
+      $('mk-error').hidden = true;
+      fillMaker({});
+      makerBusy(false);
+      makerStatus('');
+    }
+
+    function openMaker(mode) {
+      makerReset();
+      makerStep(mode === 'manual' ? 'review' : 'pick');
+      if (mode === 'manual') makerStatus('날짜와 성가 번호를 입력해 주세요.');
+      const dialog = $('maker');
+      if (!dialog.open) {
+        if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+      }
+      if (mode === 'manual') $('mk-date').focus();
+      else if (window.HymnOCR && window.HymnOCR.preload) window.HymnOCR.preload();
+    }
+
+    function closeMaker() {
+      const dialog = $('maker');
+      if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+      makerReset();
+    }
+
+    async function readImage(file) {
+      makerReset();
+      makerStep('review');
+      const looksLikeImage = file && (/^image\//.test(file.type || '') || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(file.name || ''));
+      if (!looksLikeImage || !file.size) {
+        makerStatus('이미지 파일을 골라 주세요. 아래에 번호를 직접 입력해도 됩니다.');
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        makerStatus('이미지가 너무 큽니다(15MB 이하). 아래에 번호를 직접 입력해도 됩니다.');
+        return;
+      }
+      const token = ++maker.token;
+      const controller = new AbortController();
+      maker.controller = controller;
+      makerBusy(true);
+      makerStatus('이미지를 여는 중입니다…');
+      const timer = setTimeout(() => {
+        if (token !== maker.token) return;
+        makerAbort();
+        makerBusy(false);
+        makerStatus('인식이 오래 걸려 중단했습니다. 원본을 보면서 번호를 직접 입력해 주세요.');
+      }, 90000);
+      try {
+        maker.objectUrl = URL.createObjectURL(file);
+        const image = $('mk-preview');
+        image.src = maker.objectUrl;
+        await image.decode();
+        if (token !== maker.token) return;
+        $('mk-figure').hidden = false;
+        $('mk-grid').classList.add('has-image');
+        if (!window.HymnOCR || !window.Hymns) throw new Error('인식 기능을 불러오지 못했습니다.');
+        const result = await window.HymnOCR.recognize(image, controller.signal, (text) => {
+          if (token === maker.token) makerStatus(text);
+        });
+        if (token !== maker.token) return;
+        const extras = window.Hymns.parseExtras(result.raw);
+        fillMaker({ ...result.draft, day: result.draft.day || extras.day, note: extras.note, color: extras.color });
+        $('mk-raw').textContent = result.raw;
+        $('mk-rawbox').hidden = !result.raw.trim();
+        const unread = SECTIONS.filter((s) => !result.draft[s.key]).map((s) => s.label);
+        makerStatus([
+          '이미지에서 읽은 내용입니다. 원본과 맞는지 확인하고, 틀린 곳은 고쳐 주세요.',
+          result.notes.length ? `특히 ${result.notes.join(', ')} 칸을 확인해 주세요.` : '',
+          unread.length ? `읽지 못한 칸: ${unread.join(', ')}.` : ''
+        ].filter(Boolean).join(' '));
+      } catch (e) {
+        if (token === maker.token) {
+          makerStatus('자동 인식에 실패했습니다. 원본을 보면서 번호를 직접 입력해 주세요.' + (e && e.message ? ` (${e.message})` : ''));
+        }
+      } finally {
+        clearTimeout(timer);
+        if (token === maker.token) {
+          maker.controller = null;
+          makerBusy(false);
+        }
+      }
+    }
+
+    function submitMaker(event) {
+      event.preventDefault();
+      if ($('mk-fields').disabled) return;
+      const error = $('mk-error');
+      error.hidden = true;
+      try {
+        const md = toMd($('mk-date').value);
+        if (!md) throw new Error('날짜를 월/일로 적어 주세요. 예: 12/06');
+        const picks = {};
+        let total = 0;
+        for (const s of SECTIONS) {
+          try { picks[s.key] = toNumbers($('mk-' + s.key).value); }
+          catch (e) { throw new Error(`${s.label}: ${e.message}`); }
+          total += picks[s.key].length;
+        }
+        if (!total) throw new Error('성가 번호를 한 곡 이상 적어 주세요.');
+        const spec = { md, name: $('mk-name').value, note: $('mk-note').value, color: $('mk-color').value, picks, videos: {} };
+        if (!openSpec(spec, 0, false)) throw new Error('입력한 내용을 다시 확인해 주세요.');
+        closeMaker();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const missing = state.tracks.filter((t) => !videoOf(t)).length;
+        toast(missing
+          ? `목록을 만들었습니다. 영상이 없는 ${missing}곡은 곡을 눌러 ‘다른 영상 연결’로 붙여 주세요.`
+          : '목록을 만들었습니다. ‘이 목록 공유 링크 복사’로 단원들에게 보낼 수 있습니다.');
+      } catch (e) {
+        error.textContent = e.message;
+        error.hidden = false;
+      }
     }
 
     /* ───────── 처음 준비 ───────── */
@@ -853,32 +1596,6 @@
         : '';
     }
 
-    function buildWeekPicker() {
-      const picker = $('week-select');
-      picker.replaceChildren(...WEEKS.map((w, i) => {
-        const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(w.date || '');
-        const label = [d ? `${d[2]}/${d[3]}` : w.id, w.name].filter(Boolean).join(' ') + (i === 0 ? ' (이번 주)' : '');
-        return el('option', { value: w.id, text: label });
-      }));
-      $('weekpick').hidden = WEEKS.length < 2;
-      picker.addEventListener('change', () => {
-        const week = WEEKS.find((w) => w.id === picker.value);
-        if (week) setWeek(week);
-      });
-    }
-
-    function setWeek(week) {
-      state.week = week;
-      state.tracks = [];
-      for (const section of week.sections || []) {
-        for (const hymn of section.hymns || []) state.tracks.push({ section, hymn });
-      }
-      $('week-select').value = week.id;
-      renderMast();
-      renderList();
-      select(0, false);
-    }
-
     function bindControls() {
       $('btn-play').addEventListener('click', togglePlay);
       $('btn-prev').addEventListener('click', () => step(-1));
@@ -888,9 +1605,11 @@
         state.repeat = false;
         store.set('continuous', true);
         store.set('repeat', false);
-        select(0, true);
+        const first = state.tracks.findIndex((t) => videoOf(t));
+        select(first < 0 ? 0 : first, true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+      $('btn-share').addEventListener('click', copyShare);
       $('opt-continuous').addEventListener('click', () => {
         state.continuous = !state.continuous;
         store.set('continuous', state.continuous);
@@ -907,9 +1626,50 @@
         applyRate();
         refreshTransport();
       });
+      $('week-select').addEventListener('change', (e) => {
+        const week = weeks.all.find((w) => w.id === e.target.value);
+        if (week) setWeek(week, 0, false);
+      });
+
+      // 새 목록 만들기
+      $('btn-upload').addEventListener('click', () => {
+        openMaker('pick');
+        $('mk-file').click();   // 파일 고르는 창을 바로 엽니다. 취소하면 끌어다 놓는 칸이 남아 있습니다.
+      });
+      $('btn-manual').addEventListener('click', () => openMaker('manual'));
+      $('mk-manual').addEventListener('click', () => openMaker('manual'));
+      $('mk-close').addEventListener('click', closeMaker);
+      $('mk-again').addEventListener('click', () => { makerReset(); makerStep('pick'); });
+      $('mk-stop').addEventListener('click', () => {
+        makerAbort();
+        makerBusy(false);
+        makerStatus('자동 인식을 중단했습니다. 원본을 보면서 번호를 직접 입력해 주세요.');
+      });
+      $('mk-file').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) readImage(e.target.files[0]);
+      });
+      $('mk-form').addEventListener('submit', submitMaker);
+      $('mk-form').addEventListener('input', () => { $('mk-error').hidden = true; updateHints(); });
+      const drop = $('mk-drop');
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('is-over');
+        if (e.dataTransfer && e.dataTransfer.files[0]) readImage(e.dataTransfer.files[0]);
+      });
+      const dialog = $('maker');
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) closeMaker(); });   // 바깥(어두운 부분)을 누르면 닫습니다
+      dialog.addEventListener('cancel', makerAbort);
+      document.addEventListener('paste', (e) => {
+        if (!dialog.open || !e.clipboardData) return;
+        const file = [...e.clipboardData.files].find((f) => /^image\//.test(f.type));
+        if (file) { e.preventDefault(); readImage(file); }
+      });
+
       document.addEventListener('keydown', (e) => {
-        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-        if (e.target && /^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)) return;
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || dialog.open) return;
+        if (e.target && /^(INPUT|SELECT|TEXTAREA|BUTTON|A|SUMMARY)$/.test(e.target.tagName)) return;
         if (e.key === ' ') { e.preventDefault(); togglePlay(); }
         else if (e.key === 'ArrowRight') step(1);
         else if (e.key === 'ArrowLeft') step(-1);
@@ -929,11 +1689,6 @@
     }
 
     function init() {
-      if (!WEEKS.length) {
-        $('app').hidden = true;
-        $('empty').hidden = false;
-        return;
-      }
       const saved = store.get('source', null);
       state.source = sourceByKey(saved) ? saved : (SOURCES[0] ? SOURCES[0].key : null);
       state.continuous = store.get('continuous', true) !== false;
@@ -941,12 +1696,25 @@
       const rate = store.get('rate', 1);
       state.rate = RATES.includes(rate) ? rate : 1;
 
-      buildWeekPicker();
       buildSourcePicker();
       bindControls();
       watchStage();
-      const wanted = decodeURIComponent(location.hash.replace(/^#/, ''));
-      setWeek(WEEKS.find((w) => w.id === wanted) || WEEKS[0]);
+
+      const hasLink = new URLSearchParams(location.search).has('d');
+      const fromLink = hasLink ? specFromQuery(location.search) : null;
+      if (!fromLink || !openSpec(fromLink, 0, false)) {
+        loadWeeks();
+        renderWeekPicker();
+        if (weeks.all.length) {
+          const last = store.get('last', null);
+          setWeek(weeks.all.find((w) => w.id === last) || weeks.all[0], 0, false);
+        } else {
+          $('app').hidden = true;
+          $('empty').hidden = false;
+        }
+        if (hasLink) toast('링크에 담긴 목록을 읽지 못해 기본 목록을 열었습니다.');
+      }
+
       if (location.protocol === 'file:') $('file-note').hidden = false;
       loadApi();
     }
