@@ -11,9 +11,10 @@
  * 각 번호의 영상은 data/catalog.js 에서 찾습니다.
  */
 
+// 맨 앞 항목이 기본 음원입니다.
 window.HYMN_SOURCES = [
-  { key: "voice",    label: "테너 음성", channel: "석비오의 성가",   note: "테너 파트를 목소리로 부른 음원입니다. (1절 위주)" },
   { key: "practice", label: "파트 연습", channel: "MAA",             note: "테너 파트 연습용 영상입니다." },
+  { key: "voice",    label: "테너 음성", channel: "석비오의 성가",   note: "테너 파트를 목소리로 부른 음원입니다. (1절 위주)" },
   { key: "score",    label: "악보",      channel: "그라티아스 뮤직", note: "NWC 악보를 보며 듣는 테너 파트입니다. (전 절)" },
   { key: "full",     label: "전체 곡",   channel: "Hymns Catholic",  note: "파트 구분 없이 곡 전체를 듣는 음원입니다." }
 ];

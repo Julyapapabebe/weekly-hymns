@@ -1689,8 +1689,16 @@
     }
 
     function init() {
+      // 기본 음원은 HYMN_SOURCES 의 맨 앞 항목입니다. 방문자가 고른 음원이 있으면 그것을 씁니다.
+      // 다만 사이트의 기본 음원이 바뀌었으면, 예전에 고른 것이 있어도 한 번은 새 기본 음원으로 맞춥니다.
+      const defaultSource = SOURCES[0] ? SOURCES[0].key : null;
       const saved = store.get('source', null);
-      state.source = sourceByKey(saved) ? saved : (SOURCES[0] ? SOURCES[0].key : null);
+      state.source = sourceByKey(saved) ? saved : defaultSource;
+      if (defaultSource && store.get('sourceDefault', '') !== defaultSource) {
+        state.source = defaultSource;
+        store.set('source', defaultSource);
+        store.set('sourceDefault', defaultSource);
+      }
       state.continuous = store.get('continuous', true) !== false;
       state.repeat = store.get('repeat', false) === true;
       const rate = store.get('rate', 1);
