@@ -281,6 +281,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
     }
     .picker-note { margin: 8px 2px 0; font-size: 13px; color: var(--ink-2); }
+    .external-note { margin: 10px 2px 0; font-size: 13px; color: var(--ink-2); }
 
     /* ───────── 성가 목록 ───────── */
     .setlist { margin-top: 20px; }
@@ -337,6 +338,9 @@
     .track.is-current .ind { background: var(--sec); color: var(--on-sec); }
     .track.is-playing .ind svg { display: none; }
     .track.is-playing .eq { display: flex; }
+    /* 'YouTube에서 재생'이 켜져 있으면 곡 줄이 YouTube 링크가 됩니다 */
+    a.track-main { text-decoration: none; color: inherit; }
+    .track.is-external .ind svg { fill: none; }
 
     /* 지금 고른 곡 아래: YouTube 로 열기 · 다른 영상 연결 */
     .track-extra { display: none; padding: 2px 6px 6px; }
@@ -403,6 +407,8 @@
     .btn svg { width: 18px; height: 18px; flex: none; }
     .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
     .btn.primary svg { fill: currentColor; }
+    .btn.primary svg[fill="none"] { fill: none; }
+    .layout.is-external #btn-queue { order: -1; }   /* 'YouTube에서 재생'일 때는 전체 듣기 버튼을 맨 위로 */
     .btn.primary:hover { background: var(--ink); opacity: .88; }
     .btn.light { background: #fff; border-color: #fff; color: #231a11; min-height: 44px; font-size: 14.5px; }
     .btn span, .btn small { white-space: nowrap; }
@@ -537,6 +543,8 @@
       .nowbar { padding: 14px 14px 14px 18px; }
       .now strong { font-size: 18px; }
       .options { padding-top: 0; }
+      .layout.is-external { grid-template-columns: minmax(0, 1fr); }
+      .layout.is-external .side { width: 100%; max-width: 760px; margin: 0 auto; }
     }
 
     /* 가로로 눕힌 휴대폰: 플레이어를 고정하지 않습니다 */
@@ -629,7 +637,9 @@
         <button type="button" class="opt" id="opt-continuous" aria-pressed="true"><i></i>연속 재생</button>
         <button type="button" class="opt" id="opt-repeat" aria-pressed="false"><i></i>한 곡 반복</button>
         <button type="button" class="opt" id="opt-rate" aria-label="재생 속도 바꾸기">속도 <b id="rate-text">1×</b></button>
+        <button type="button" class="opt" id="opt-external" aria-pressed="false"><i></i>YouTube에서 재생</button>
       </div>
+      <p class="external-note" id="external-note" hidden>곡을 누르면 YouTube에서 열립니다. YouTube Premium을 쓰면 광고 없이 들을 수 있습니다.</p>
 
       <div class="picker">
         <p class="label" id="picker-label">음원 선택</p>
@@ -653,7 +663,7 @@
         </button>
         <a class="btn" id="btn-queue" target="_blank" rel="noopener" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>
-          <span>YouTube에서 이어서 듣기</span>
+          <span id="queue-text">YouTube에서 이어서 듣기</span>
         </a>
         <a class="btn" id="btn-playlist" target="_blank" rel="noopener" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>
@@ -801,7 +811,8 @@
       playing: false,
       ready: false,      // YouTube 플레이어 준비 여부
       loadedId: null,    // 플레이어에 올라가 있는 영상
-      wantPlay: false    // 준비되면 바로 재생할지
+      wantPlay: false,   // 준비되면 바로 재생할지
+      external: false    // 켜면 화면 안 플레이어 대신 YouTube 에서 엽니다 (Premium 은 YouTube 에서만 적용되므로)
     };
     let weeks = { saved: [], builtin: [], all: [] };
     let player = null;
@@ -831,8 +842,10 @@
     const current = () => state.tracks[state.index];
     const watchUrl = (id) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
     const searchUrl = (no) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`가톨릭 성가 ${no}번 테너`);
-    const rowLabel = (row, isCurrent) =>
-      `${row.section.label} ${row.hymn.no}번 ${row.hymn.title || ''}` + (isCurrent && state.playing ? ' 일시정지' : ' 재생');
+    const rowLabel = (row, isCurrent) => [
+      row.section.label, `${row.hymn.no}번`, row.hymn.title,
+      row.button.tagName === 'A' ? 'YouTube에서 열기' : (isCurrent && state.playing ? '일시정지' : '재생')
+    ].filter(Boolean).join(' ');
 
     /* ───────── 목록 정보(spec) 다루기 ─────────
      * spec = { md: '1206', name, note, color, picks: { entrance: [89], … }, videos: { '89': '영상ID' } }
@@ -1052,11 +1065,18 @@
           const title = el('span', { class: 't-title' + (hymn.title ? '' : ' is-unknown'), text: hymn.title || '곡명 미등록' });
           const sub = el('span', { class: 't-sub' });
           const len = el('span', { class: 'len' });
-          const button = el('button', { type: 'button', class: 'track-main', onclick: () => onRowClick(i) },
+          // 'YouTube에서 재생'이 켜져 있으면 곡 줄 자체가 YouTube 링크가 됩니다. (영상이 없는 곡은 고르기만 합니다)
+          const first = videoOf({ hymn });
+          const external = state.external && !!first;
+          const cells = [
             el('span', { class: 'no', text: String(hymn.no) }),
             el('span', { class: 't-text' }, title, sub),
             len,
-            el('span', { class: 'ind', 'aria-hidden': 'true', svg: ICON.play + '<span class="eq"><i></i><i></i><i></i></span>' }));
+            el('span', { class: 'ind', 'aria-hidden': 'true', svg: external ? ICON.ext : ICON.play + '<span class="eq"><i></i><i></i><i></i></span>' })
+          ];
+          const button = external
+            ? el('a', { class: 'track-main', href: watchUrl(first.id), target: '_blank', rel: 'noopener', onclick: () => onExternalClick(i) }, cells)
+            : el('button', { type: 'button', class: 'track-main', onclick: () => onRowClick(i) }, cells);
 
           const ext = el('a', { class: 'ext', target: '_blank', rel: 'noopener' },
             el('span', { text: 'YouTube에서 열기' }), el('span', { class: 'ext-icon', svg: ICON.ext }));
@@ -1075,9 +1095,9 @@
           const swap = el('details', { class: 'swap' },
             el('summary', { text: '다른 영상 연결' }),
             el('div', { class: 'swap-body' }, find, el('div', { class: 'swap-row' }, input, apply, reset), message));
-          if (!videoOf({ hymn })) swap.open = true;
+          if (!first) swap.open = true;
 
-          const li = el('li', { class: 'track' }, button, el('div', { class: 'track-extra' }, ext, swap));
+          const li = el('li', { class: 'track' + (external ? ' is-external' : '') }, button, el('div', { class: 'track-extra' }, ext, swap));
           rows.push({ li, button, sub, len, ext, reset, hymn, section });
           return li;
         });
@@ -1105,8 +1125,11 @@
           ? [v.channel || v.source.label, v.fallback ? v.source.label + ' 버전으로 대신' : ''].filter(Boolean).join(' · ')
           : '영상 연결 필요';
         row.len.textContent = v && v.sec ? clock(v.sec) : '';
-        row.ext.hidden = !v;
-        if (v) row.ext.href = watchUrl(v.id);
+        row.ext.hidden = !v || state.external;
+        if (v) {
+          row.ext.href = watchUrl(v.id);
+          if (row.button.tagName === 'A') row.button.href = watchUrl(v.id);
+        }
         row.reset.hidden = !row.hymn.videos.custom;
         row.button.setAttribute('aria-current', isCurrent ? 'true' : 'false');
         row.button.setAttribute('aria-label', rowLabel(row, isCurrent));
@@ -1181,7 +1204,7 @@
 
     function select(index, play) {
       state.index = Math.max(0, Math.min(state.tracks.length - 1, index));
-      loadCurrent(play);
+      if (!state.external) loadCurrent(play);
       refresh();
     }
 
@@ -1232,8 +1255,12 @@
       if (!sourceByKey(key) || key === state.source) return;
       state.source = key;
       store.set('source', key);
-      const video = videoOf(current());
-      if (video && video.id !== state.loadedId) loadCurrent(state.playing);
+      if (state.external) {
+        renderList();   // 곡 줄의 YouTube 링크를 새 음원으로 다시 만듭니다
+      } else {
+        const video = videoOf(current());
+        if (video && video.id !== state.loadedId) loadCurrent(state.playing);
+      }
       refresh();
     }
 
@@ -1242,9 +1269,51 @@
       try { player.setPlaybackRate(state.rate); } catch (e) { /* 일부 영상은 속도 조절이 안 됩니다 */ }
     }
 
+    /* ───────── 'YouTube에서 재생' 스위치 ─────────
+     * 켜면 화면 안 플레이어를 숨기고, 곡을 누를 때 YouTube(앱 또는 사이트)에서 엽니다.
+     * 다른 사이트 안에 끼워진 플레이어는 YouTube 로그인을 못 알아보는 일이 많아 Premium 이어도 광고가 나오기 때문입니다.
+     */
+
+    function applyMode() {
+      const on = state.external;
+      $('opt-external').setAttribute('aria-pressed', String(on));
+      $('stage').hidden = on;
+      $('app').classList.toggle('is-external', on);
+      for (const id of ['opt-continuous', 'opt-repeat', 'opt-rate']) $(id).hidden = on;
+      $('external-note').hidden = !on;
+      $('btn-all').hidden = on;
+      $('btn-queue').classList.toggle('primary', on);
+      $('queue-text').textContent = on ? 'YouTube에서 전체 듣기' : 'YouTube에서 이어서 듣기';
+    }
+
+    function setExternal(on) {
+      state.external = !!on;
+      store.set('external', state.external);
+      if (state.external) {
+        if (state.ready && state.playing) player.pauseVideo();
+        state.playing = false;
+      }
+      applyMode();
+      if (state.week) renderList();
+      if (!state.external) {
+        loadApi();           // 아직 플레이어를 불러오지 않았으면 지금 불러옵니다
+        loadCurrent(false);
+      }
+      refresh();
+    }
+
+    function onExternalClick(index) {
+      // 링크는 그대로 열리게 두고, 어느 곡을 열었는지만 표시해 둡니다.
+      state.index = index;
+      refresh();
+    }
+
     /* ───────── YouTube 플레이어 ───────── */
 
+    let apiRequested = false;
     function loadApi() {
+      if (apiRequested) return;
+      apiRequested = true;
       window.onYouTubeIframeAPIReady = createPlayer;
       const script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
@@ -1626,6 +1695,7 @@
         applyRate();
         refreshTransport();
       });
+      $('opt-external').addEventListener('click', () => setExternal(!state.external));
       $('week-select').addEventListener('change', (e) => {
         const week = weeks.all.find((w) => w.id === e.target.value);
         if (week) setWeek(week, 0, false);
@@ -1668,7 +1738,7 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || dialog.open) return;
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || dialog.open || state.external) return;
         if (e.target && /^(INPUT|SELECT|TEXTAREA|BUTTON|A|SUMMARY)$/.test(e.target.tagName)) return;
         if (e.key === ' ') { e.preventDefault(); togglePlay(); }
         else if (e.key === 'ArrowRight') step(1);
@@ -1703,9 +1773,11 @@
       state.repeat = store.get('repeat', false) === true;
       const rate = store.get('rate', 1);
       state.rate = RATES.includes(rate) ? rate : 1;
+      state.external = store.get('external', false) === true;
 
       buildSourcePicker();
       bindControls();
+      applyMode();
       watchStage();
 
       const hasLink = new URLSearchParams(location.search).has('d');
@@ -1732,7 +1804,7 @@
       }
 
       if (location.protocol === 'file:') $('file-note').hidden = false;
-      loadApi();
+      if (!state.external) loadApi();   // 'YouTube에서 재생'이 켜져 있으면 화면 안 플레이어는 불러오지 않습니다
     }
 
     init();
